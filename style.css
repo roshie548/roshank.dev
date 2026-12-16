@@ -49,3 +49,24 @@ main{margin-top:32px}
 }
 @media(max-width:390px){nav{gap:9px}.name{font-size:16px}button{padding:8px;margin-left:-6px}}
 @media(max-width:350px){.name svg{display:none}}
+
+#work{padding-bottom:4px;min-height:148px;display:flow-root}
+#work b svg{width:23px;vertical-align:-4px}
+#work b{white-space:nowrap;color:var(--ink);font-weight:550}
+#work{position:relative;padding-right:168px}#work p{margin:0;line-height:1.65}
+#work p+p{margin-top:9px}
+.stamp{position:absolute;right:11px;top:33px;width:116px;padding:9px;background:#eee4c9;transform:rotate(6deg);mask:radial-gradient(circle at 50% 0,transparent 2px,#000 2.6px) top/10% 51% repeat-x,radial-gradient(circle at 50% 100%,transparent 2px,#000 2.6px) bottom/10% 51% repeat-x}
+#work .stamp svg{display:block;width:100%}.stamp span{position:absolute;bottom:12px;left:0;right:0;font:11px Georgia;text-align:center;letter-spacing:2px;color:#ffe6ae}
+@media(max-width:600px){
+  #work{padding-right:0}
+  #work h2{margin-bottom:36px;font-size:clamp(27px,8vw,33px)}
+  .stamp{right:6px;top:13px;width:64px;padding:5px}
+  .stamp span{font-size:7px;letter-spacing:1px;bottom:7px}
+}
+@media(max-width:355px){
+  #work p{font-size:15px}
+  #work b svg{width:19px}
+}
+.penguin{white-space:nowrap}
+.penguin svg{width:20px;vertical-align:-4px}
+.night .penguin svg{filter:drop-shadow(0 0 1px #c8defa)}
