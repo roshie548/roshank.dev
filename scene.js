@@ -1,7 +1,7 @@
 // A tiny landscape, drawn at native pixel resolution.
 const canvas = document.querySelector('#lake')
 const ctx = canvas.getContext('2d')
-const toggle = document.querySelector('button')
+const toggle = document.querySelector('nav button')
 const motion = matchMedia('(prefers-reduced-motion: reduce)')
 let night = matchMedia('(prefers-color-scheme: dark)').matches
 let seed
@@ -153,11 +153,165 @@ function render(){
   document.documentElement.classList.toggle('night',night)
   toggle.setAttribute('aria-pressed',String(night))
   still=landscape()
-  flicker()
+  paint()
 }
+// Stars overlap freely. Other surprises play once until they finish.
+const camp = document.querySelector('.camp')
+const active = new Set()
+const clamp = (x,low,high) => Math.min(high,Math.max(low,x))
+const gold = '#ffea94'
+function sparkle(x,y,r){
+  box(x-r,y,2*r+1,1,gold)
+  box(x,y-r,1,2*r+1,gold)
+  box(x,y,1,1,'#fff')
+}
+function sprite(x,y,rows,palette){
+  rows.forEach((row,j)=>[...row].forEach((key,i)=>{
+    if(key!==' ')box(x+i,y+j,1,1,palette[key])
+  }))
+}
+function penguin(t){
+  const rise = Math.min(1,t*6,(1-t)*5)
+  const x = 113+Math.round(Math.sin(t*10))
+  const y = 121-Math.round(14*rise)
+  ctx.save()
+  ctx.beginPath()
+  ctx.rect(104,98,31,23)
+  ctx.clip()
+  sprite(x,y,[
+    '    nnnn','  nnnnnnnn',' nnnnnnnnnn',' nnwwnnwwnn',
+    ' nwwwwwwwwn',' nwnwwwwnwn',' nwwwoowwwn',' nnwwwwwwnn',
+    '  rrrrrrrr',' nnwwwwwwnn','nnwwwwwwwwnn',' nwwwwwwwwn',
+    '  nwwwwwwn','  ooo  ooo'
+  ],{n:'#232c43',w:'#fff8e7',o:'#ffb338',r:'#f45237'})
+  if(t>.43&&t<.49)box(x+2,y+5,8,1,'#fff8e7')
+  if(t>.25&&t<.74){
+    box(x+10,y+8,2,2,'#232c43')
+    box(x+12,y+6+Math.round(Math.sin(t*40)),2,3,'#232c43')
+  }
+  ctx.restore()
+}
+function heart(t){
+  const y = 82-20*t
+  ctx.globalAlpha = Math.min(1,t*9,(1-t)*5)
+  sprite(178,y,[' rr  rr ','rwwrrrrr','rwrrrrrr','rrrrrrrr',' rrrrrr ','  rrrr  ','   rr   '],{r:'#ff5954',w:'#ffdfab'})
+  sparkle(174,y+6,1)
+  sparkle(190,y,2)
+}
+function sparks(t){
+  for(let i=0;i<26;i++){
+    const p=t*(1+i%4*.12)
+    if(p>=1)continue
+    const x=155+Math.sin(i*29)*17*p+Math.sin(i+p*7)*2
+    const y=113-(26+i%7*5)*p
+    ctx.globalAlpha=1-p*p
+    box(x,y,1,2,i%2?gold:'#ff893a')
+    if(i%7===0)sparkle(x,y,1)
+  }
+}
+function shootingStar(t,x,y){
+  const dir=x>208?-1:1
+  const end=clamp(y,19,59)
+  for(let i=55;i>=0;i--){
+    const p=t-i/160
+    if(p<0)continue
+    ctx.globalAlpha=(1-i/56)*Math.min(1,(1-t)*5)
+    const sx=x+dir*(p-.45)*121
+    const sy=end+(p-.45)*39
+    if(i===0)sparkle(sx,sy,3)
+    else box(sx,sy,1,1,i%6?'#ffe598':'#fff')
+  }
+}
+function fireflies(t,x,y){
+  for(let i=0;i<12;i++){
+    const dx=Math.cos(i*4)*24,dy=Math.sin(i*4)*14
+    const px=x+dx*Math.sqrt(t)+4*Math.sin(i+t*8)
+    const py=y+dy-24*t+3*Math.cos(i+t*6)
+    ctx.globalAlpha=Math.sin(t*Math.PI)*(.6+.4*Math.cos(i+t*12))
+    disc(px,py,3,'#ffe06440')
+    box(px,py,2,2,gold)
+  }
+}
+function fish(t,x,y){
+  x=clamp(x,227,303)
+  y=clamp(y,98,Math.min(128,106+(x-227)*.25))
+  for(const start of [0,.54]){
+    const p=(t-start)*2.2
+    if(p<0||p>=1)continue
+    const cx=x+(start?13:-13)
+    ctx.globalAlpha=1-p
+    for(let i=0;i<32;i++){
+      box(cx+Math.cos(i*.2)*p*16,y+Math.sin(i*.2)*p*4,2,1,'#fff8cd')
+    }
+    for(let i=-2;i<=2;i++)box(cx+11*i*p,y-32*p*(.6-p),1,2,'#fff8cd')
+  }
+  ctx.globalAlpha=1
+  if(t>.54)return
+  const p=t/.54
+  ctx.translate(Math.round(x-13+26*p),Math.round(y-64*p*(1-p)))
+  ctx.rotate(Math.atan(2*p-1))
+  sprite(-6,-3,['     rrr ','r  oooooo','rroooooboo','rroooooooo','r  wwwwww','     rr'],{w:'#ffe5a4',r:'#db603a',o:'#ffac47',b:'#293244'})
+}
+function surprise(x,y){
+  if(y>81&&y<133){
+    if(x>61&&x<140)return penguin
+    if(x>=140&&x<169)return sparks
+    if(x>=169&&x<205)return heart
+  }
+  if(x<65||x>341||y>133)return fireflies
+  if(y<74)return shootingStar
+  if(x>=205&&x<331&&y>=85)return fish
+  return fireflies
+}
+const keyboardSpots=[[118,105],[183,104],[268,108],[153,112],[236,32],[78,80]]
+let nextSpot=0
+camp.addEventListener('click',event=>{
+  // The canvas is wider than its visible crop on phones.
+  const rect=canvas.getBoundingClientRect()
+  const [x,y]=event.detail===0 ? keyboardSpots[nextSpot++%keyboardSpots.length] :
+    [(event.clientX-rect.left)*canvas.width/rect.width,(event.clientY-rect.top)*canvas.height/rect.height]
+  const draw=surprise(x,y)
+  const star = draw===shootingStar
+  if(!star && [...active].some(effect=>effect.draw===draw))return
+  // Give rapid taps in the same spot separate trails.
+  let trailY = y
+  if(star){
+    const nearby = [...active].filter(effect=>effect.draw===draw && Math.abs(effect.x-x)<25)
+    const base = clamp(y,19,59)
+    for(const offset of [0,9,-9,18,-18,27,-27,36,-36]){
+      const lane = base+offset
+      if(lane>=19 && lane<=59 && nearby.every(effect=>Math.abs(effect.y-lane)>=7)){
+        trailY = lane
+        break
+      }
+    }
+  }
+  const duration=draw===penguin?2600:star?1050:1750
+  active.add({draw,x,y:trailY,start:performance.now(),duration})
+  paint()
+  if(motion.matches)setTimeout(paint,duration+20)
+})
+motion.addEventListener("change",()=>{active.clear();paint()})
+let pending=0
+function paint(){
+  flicker()
+  const now=performance.now()
+  for(const effect of active){
+    const {draw,x,y,start,duration}=effect
+    const t=(now-start)/duration
+    if(t>=1){active.delete(effect);continue}
+    ctx.save()
+    draw(motion.matches?(draw===fish ? .27 : .36):t,x,y)
+    ctx.restore()
+  }
+  if(active.size&&!pending&&!motion.matches){
+    pending=requestAnimationFrame(()=>{pending=0;paint()})
+  }
+}
+
 toggle.onclick=()=>{night=!night;render()}
 render()
-setInterval(()=>{if(!motion.matches&&!document.hidden){frame++;flicker()}},180)
+setInterval(()=>{if(!motion.matches&&!document.hidden){frame++;if(!active.size)flicker()}},180)
 
 const icons = {
   books: ['  rrrr','  rffr gggg','  rrrr gllg yy','  rrrr gggg yyy','  rrrr gggg  yy','  rffr gggg  yyy','  rrrr gllg   yy','  rrrr gggg   yy','  rffr gllg   yy','  rrrr gggg   yy',' bbbbbbbbbbbbbbb','  bbbbbbbbbbbbb'],
