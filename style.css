@@ -58,9 +58,11 @@ main{margin-top:32px}
 .stamp{position:absolute;right:11px;top:33px;width:116px;padding:9px;background:#eee4c9;transform:rotate(6deg);mask:radial-gradient(circle at 50% 0,transparent 2px,#000 2.6px) top/10% 51% repeat-x,radial-gradient(circle at 50% 100%,transparent 2px,#000 2.6px) bottom/10% 51% repeat-x}
 #work .stamp svg{display:block;width:100%}.stamp span{position:absolute;bottom:12px;left:0;right:0;font:11px Georgia;text-align:center;letter-spacing:2px;color:#ffe6ae}
 @media(max-width:600px){
-  #work{padding-right:0}
-  #work h2{margin-bottom:36px;font-size:clamp(27px,8vw,33px)}
-  .stamp{right:6px;top:13px;width:64px;padding:5px}
+  #work{display:grid;grid-template-columns:1fr auto;align-items:center;padding:29px 0 4px}
+  #work h2{margin:0;font-size:clamp(27px,8vw,33px)}
+  #work p{grid-column:1/-1}
+  #work p:first-of-type{margin-top:21px}
+  .stamp{position:relative;inset:auto;margin-right:6px;width:64px;padding:5px}
   .stamp span{font-size:7px;letter-spacing:1px;bottom:7px}
 }
 @media(max-width:355px){
