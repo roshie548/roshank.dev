@@ -36,6 +36,8 @@ function pine(x,y,h,dark,light) {
     }
   }
 }
+// Cache the visible sky once per theme, including gaps between pine branches.
+let skyClip
 function landscape() {
   seed=87
   const color=(a,b)=>night?b:a
@@ -56,6 +58,7 @@ function landscape() {
   for(let [x,y] of [[154,35],[165,29],[176,33]]){
     box(x,y,2,1,moss);box(x+2,y+1,2,1,moss);box(x+4,y,2,1,moss)
   }
+  const sky = ctx.getImageData(0,0,canvas.width,86)
   // Broken ridgelines, with snow on the upper slopes.
   function ridge(points,shade,sun,snow){
     let jitter=0
@@ -128,7 +131,20 @@ function landscape() {
   box(176,98,15,3,'#ff8c42');box(176,106,14,3,'#d86134')
   box(178,108,3,6,'#ed7736')
   box(146,121,20,3,'#824532');box(149,124,13,2,'#452f2c')
-  return ctx.getImageData(0,0,416,146)
+  const scene = ctx.getImageData(0,0,canvas.width,canvas.height)
+  const before = new Uint32Array(sky.data.buffer)
+  const after = new Uint32Array(scene.data.buffer)
+  skyClip = new Path2D()
+  for(let y=0;y<sky.height;y++){
+    const row = y*sky.width
+    let start = 0
+    for(let x=0;x<=sky.width;x++){
+      if(x<sky.width && before[row+x]===after[row+x])continue
+      if(x>start)skyClip.rect(start,y,x-start,1)
+      start=x+1
+    }
+  }
+  return scene
 }
 let still, frame=0
 function flicker(){
@@ -210,6 +226,7 @@ function sparks(t){
   }
 }
 function shootingStar(t,x,y){
+  ctx.clip(skyClip)
   const dir=x>208?-1:1
   const end=clamp(y,19,59)
   for(let i=55;i>=0;i--){
@@ -278,9 +295,10 @@ camp.addEventListener('click',event=>{
   if(star){
     const nearby = [...active].filter(effect=>effect.draw===draw && Math.abs(effect.x-x)<25)
     const base = clamp(y,19,59)
+    trailY = base
     for(const offset of [0,9,-9,18,-18,27,-27,36,-36]){
       const lane = base+offset
-      if(lane>=19 && lane<=59 && nearby.every(effect=>Math.abs(effect.y-lane)>=7)){
+      if(lane>=19 && lane<=59 && ctx.isPointInPath(skyClip,x,lane) && nearby.every(effect=>Math.abs(effect.y-lane)>=7)){
         trailY = lane
         break
       }
