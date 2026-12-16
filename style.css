@@ -32,6 +32,9 @@ a.row:hover strong{color:var(--ember)}
 a.row:after{content:"↗";margin-left:auto;color:var(--green);font-size:19px}
 i{width:36px;flex:none}
 footer{padding:26px 0 48px;font-style:italic}
+.signoff{display:flex;align-items:center;gap:12px}
+.heart{color:var(--ember);font-style:normal}
+@media(max-width:370px){.signoff{gap:6px;font-size:15px}.signoff svg{width:54px}}
 footer a{font:14px -apple-system,sans-serif}
 @media(max-width:640px){
 body{padding:0 21px;font-size:16px}
